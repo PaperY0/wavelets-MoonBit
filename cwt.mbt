@@ -99,10 +99,14 @@ pub fn cwt(
   data : Array[Double],
   scales : Array[Double],
   wavelet : Wavelet,
+  algo~ : String = "conv",
   sampling_period~ : Double = 1.0,
   precision~ : Int32 = 12,
 ) -> (Matrix, Array[Double]) raise WaveletError {
   guard wavelet.kind is Continuous else { raise NotContinuous(wavelet.name) }
+  if algo != "conv" && algo != "fft" {
+    raise InvalidArgument("algo must be conv or fft")
+  }
   if data.length() == 0 {
     raise InvalidArgument("cwt requires a non-empty signal")
   }
@@ -136,7 +140,14 @@ pub fn cwt(
     // 反转。
     let m = selected.length()
     let kernel = Array::makei(m, i => selected[m - 1 - i])
-    let conv = conv_full(data, kernel)
+    let conv = if algo == "fft" {
+      let dc = Array::makei(n, i => Complex::new(data[i], 0.0))
+      let kc = Array::makei(m, i => Complex::new(kernel[i], 0.0))
+      let cc = conv_fft(dc, kc)
+      Array::makei(cc.length(), i => cc[i].re)
+    } else {
+      conv_full(data, kernel)
+    }
     // coef = -sqrt(scale) * diff(conv)。
     let coef_len = conv.length() - 1
     let coef = Array::makei(coef_len, i => {

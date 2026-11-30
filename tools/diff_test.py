@@ -221,6 +221,26 @@ def main():
                 check(f"idwtn {w}/{mode}/{shp}",
                       np.array(gr["data"], dtype=float).reshape(rr.shape), rr)
 
+    # ---- cwt fft (real) ----
+    x = sig(32)
+    scales = [1.0, 2.0, 4.0]
+    sstr = ",".join(repr(s) for s in scales)
+    for w in CW:
+        ref, fr = pywt.cwt(x, scales, w, method="fft", precision=12)
+        got = cli("cwt_fft", w, sstr, *[repr(float(v)) for v in x])
+        check(f"cwt_fft {w} coefs", np.array(got["coefs"], dtype=float), ref)
+        check(f"cwt_fft {w} freqs", nums(got["freqs"]), fr)
+
+    # ---- cwt complex (conv + fft) ----
+    for name in ["cgau2", "cgau4", "cmor1.5-1.0", "shan1.5-1.0", "fbsp2-1.0-0.5"]:
+        cw = pywt.ContinuousWavelet(name)
+        for method in ["conv", "fft"]:
+            ref, fr = pywt.cwt(x, scales, cw, method=method, precision=12)
+            got = cli("cwt_complex", name, method, sstr, *[repr(float(v)) for v in x])
+            check(f"cwt_complex {name}/{method} re", np.array(got["re"], dtype=float), ref.real)
+            check(f"cwt_complex {name}/{method} im", np.array(got["im"], dtype=float), ref.imag)
+            check(f"cwt_complex {name}/{method} freqs", nums(got["freqs"]), fr)
+
     # ---- report ----
     lines = [
         "# Differential report — CLI vs PyWavelets 1.8.0",

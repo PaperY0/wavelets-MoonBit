@@ -196,6 +196,43 @@ fn run(args : Array[String]) -> Unit raise @lib.WaveletError {
         ]),
       )
     }
+    "cwt_fft" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let scale_strs = split_csv(need(args, 3, "scales (comma separated)"))
+      let scales : Array[Double] = []
+      for s in scale_strs {
+        scales.push(parse_num(s))
+      }
+      let (coefs, freqs) = @lib.cwt(values_from(args, 4), scales, w, algo="fft")
+      emit(
+        obj([
+          ("coefs", @json.to_json(coefs.to_rows())),
+          ("freqs", @json.to_json(freqs)),
+        ]),
+      )
+    }
+    "cwt_complex" => {
+      let cw = @lib.CWavelet::new(need(args, 2, "complex wavelet name"))
+      let algo = need(args, 3, "algo (conv|fft)")
+      let scale_strs = split_csv(need(args, 4, "scales (comma separated)"))
+      let scales : Array[Double] = []
+      for s in scale_strs {
+        scales.push(parse_num(s))
+      }
+      let (cm, freqs) = @lib.cwt_complex(
+        values_from(args, 5),
+        scales,
+        cw,
+        algo~,
+      )
+      emit(
+        obj([
+          ("re", @json.to_json(cm.re.to_rows())),
+          ("im", @json.to_json(cm.im.to_rows())),
+          ("freqs", @json.to_json(freqs)),
+        ]),
+      )
+    }
     "wavefun" => {
       let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
       let level = parse_int(need(args, 3, "level"))

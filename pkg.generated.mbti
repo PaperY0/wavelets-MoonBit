@@ -8,7 +8,11 @@ import {
 // Values
 pub fn central_frequency(Wavelet, precision? : Int32) -> Double raise WaveletError
 
-pub fn cwt(Array[Double], Array[Double], Wavelet, sampling_period? : Double, precision? : Int32) -> (Matrix, Array[Double]) raise WaveletError
+pub fn central_frequency_complex(CWavelet, precision? : Int32) -> Double
+
+pub fn cwt(Array[Double], Array[Double], Wavelet, algo? : String, sampling_period? : Double, precision? : Int32) -> (Matrix, Array[Double]) raise WaveletError
+
+pub fn cwt_complex(Array[Double], Array[Double], CWavelet, algo? : String, sampling_period? : Double, precision? : Int32) -> (CMatrix, Array[Double]) raise WaveletError
 
 pub fn downcoef(CoeffPart, Array[Double], Wavelet, mode? : Mode, level? : Int32) -> Array[Double] raise WaveletError
 
@@ -33,6 +37,8 @@ pub fn idwt2(Coeffs2, Wavelet, mode? : Mode) -> Matrix raise WaveletError
 pub fn idwtn(Map[String, NDArray], Wavelet, mode? : Mode) -> NDArray raise WaveletError
 
 pub fn integrate_wavelet(Wavelet, precision? : Int32) -> (Array[Double], Array[Double]) raise WaveletError
+
+pub fn integrate_wavelet_complex(CWavelet, precision? : Int32) -> (Array[Complex], Array[Double])
 
 pub fn iswt(Array[(Array[Double], Array[Double])], Wavelet) -> Array[Double] raise WaveletError
 
@@ -82,6 +88,25 @@ pub(all) suberror WaveletError {
 }
 
 // Types and methods
+pub struct CMatrix {
+  re : Matrix
+  im : Matrix
+}
+pub fn CMatrix::shape(Self) -> (Int32, Int32)
+
+pub struct CWavelet {
+  name : String
+  family : String
+  order : Int32
+  fb : Double
+  fc : Double
+  lower : Double
+  upper : Double
+}
+pub fn CWavelet::new(String) -> Self raise WaveletError
+pub fn CWavelet::psi(Self, Double) -> Complex
+pub fn CWavelet::wavefun(Self, precision? : Int32) -> (Array[Complex], Array[Double])
+
 #derive(Eq, @debug.Debug)
 pub(all) enum CoeffPart {
   Approx
@@ -98,6 +123,18 @@ pub struct Coeffs2 {
 pub fn Coeffs2::equal(Self, Self) -> Bool
 pub fn Coeffs2::not_equal(Self, Self) -> Bool
 pub fn Coeffs2::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Complex {
+  re : Double
+  im : Double
+}
+pub fn Complex::abs2(Self) -> Double
+pub fn Complex::add(Self, Self) -> Self
+pub fn Complex::conj(Self) -> Self
+pub fn Complex::mul(Self, Self) -> Self
+pub fn Complex::new(Double, Double) -> Self
+pub fn Complex::scale(Self, Double) -> Self
+pub fn Complex::sub(Self, Self) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Decomposition2 {
