@@ -201,6 +201,26 @@ def main():
             gr = cli("swt2_iswt2", w, str(level), *rows)
             check(f"iswt2 {w}/L{level}", np.array(gr["r"], dtype=float), rr)
 
+    # ---- dwtn / idwtn (n-dim) ----
+    shapes = [(4, 4), (8, 8), (4, 4, 4)]
+    for shp in shapes:
+        arr = np.arange(int(np.prod(shp)), dtype=float).reshape(shp)
+        flat = [repr(float(v)) for v in arr.ravel()]
+        for w in ["haar", "db2", "sym4"]:
+            for mode in ["symmetric", "periodization", "zero"]:
+                ref = pywt.dwtn(arr, w, mode=mode)
+                got = cli("dwtn", w, mode, str(len(shp)), *[str(d) for d in shp], *flat)
+                for key, rv in ref.items():
+                    check(f"dwtn {w}/{mode}/{shp}/{key}",
+                          np.array(got[key]["data"], dtype=float).reshape(rv.shape), rv)
+                iargs = []
+                for key in sorted(ref.keys()):
+                    iargs += [key, ",".join(repr(float(v)) for v in ref[key].ravel())]
+                gr = cli("idwtn", w, mode, str(len(shp)), *[str(d) for d in shp], *iargs)
+                rr = pywt.idwtn(ref, w, mode=mode)
+                check(f"idwtn {w}/{mode}/{shp}",
+                      np.array(gr["data"], dtype=float).reshape(rr.shape), rr)
+
     # ---- report ----
     lines = [
         "# Differential report — CLI vs PyWavelets 1.8.0",

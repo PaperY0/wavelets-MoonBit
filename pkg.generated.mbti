@@ -20,6 +20,8 @@ pub fn dwt_coeff_len(Int32, Int32, Mode) -> Int32
 
 pub fn dwt_max_level(Int32, Int32) -> Int32 raise WaveletError
 
+pub fn dwtn(NDArray, Wavelet, mode? : Mode) -> Map[String, NDArray] raise WaveletError
+
 pub fn families() -> Array[String]
 
 pub fn frequency2scale(Wavelet, Double, precision? : Int32) -> Double raise WaveletError
@@ -27,6 +29,8 @@ pub fn frequency2scale(Wavelet, Double, precision? : Int32) -> Double raise Wave
 pub fn idwt(Array[Double]?, Array[Double]?, Wavelet, mode? : Mode) -> Array[Double] raise WaveletError
 
 pub fn idwt2(Coeffs2, Wavelet, mode? : Mode) -> Matrix raise WaveletError
+
+pub fn idwtn(Map[String, NDArray], Wavelet, mode? : Mode) -> NDArray raise WaveletError
 
 pub fn integrate_wavelet(Wavelet, precision? : Int32) -> (Array[Double], Array[Double]) raise WaveletError
 
@@ -147,6 +151,14 @@ pub(all) enum Mode {
 }
 pub fn Mode::name(Self) -> String
 pub fn Mode::parse(String) -> Self raise WaveletError
+
+pub struct NDArray {
+  shape : Array[Int32]
+  data : Array[Double]
+}
+pub fn NDArray::from_rows(Array[Array[Double]]) -> Self raise WaveletError
+pub fn NDArray::new(Array[Int32], Array[Double]) -> Self raise WaveletError
+pub fn NDArray::to_rows(Self) -> Array[Array[Double]]
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Symmetry {

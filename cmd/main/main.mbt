@@ -276,6 +276,51 @@ fn run(args : Array[String]) -> Unit raise @lib.WaveletError {
       let r = @lib.iswt2(@lib.swt2(m, w, level), w)
       emit(obj([("r", @json.to_json(r.to_rows()))]))
     }
+    "dwtn" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let mode = @lib.Mode::parse(need(args, 3, "mode"))
+      let nd = parse_int(need(args, 4, "ndim"))
+      let shape = Array::makei(nd, i => parse_int(need(args, 5 + i, "dim")))
+      let arr = @lib.NDArray::new(shape, values_from(args, 5 + nd))
+      let coeffs = @lib.dwtn(arr, w, mode~)
+      let pairs : Array[(String, Json)] = []
+      for k, v in coeffs {
+        pairs.push(
+          (
+            k,
+            obj([
+              ("shape", @json.to_json(v.shape)),
+              ("data", @json.to_json(v.data)),
+            ]),
+          ),
+        )
+      }
+      emit(obj(pairs))
+    }
+    "idwtn" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let mode = @lib.Mode::parse(need(args, 3, "mode"))
+      let nd = parse_int(need(args, 4, "ndim"))
+      let shape = Array::makei(nd, i => parse_int(need(args, 5 + i, "dim")))
+      let coeffs : Map[String, @lib.NDArray] = Map([])
+      let mut i = 5 + nd
+      while i < args.length() {
+        let key = need(args, i, "coeff key")
+        let row = rows_from([need(args, i + 1, "coeff data")], 0)[0]
+        // 系数 shape：每轴为对应 dwtn 输出长度，由调用方保证；这里用全 1 推断不行，
+        // 改为由 data 长度与 nd 推断：各轴系数长度相同假设不成立，故要求调用方传 shape。
+        // 为简化，idwtn 的每个系数 shape 由 key 与原始 shape 通过 dwt_coeff_len 计算。
+        let cshape = Array::makei(nd, ax => {
+          @lib.dwt_coeff_len(shape[ax], w.dec_len(), mode)
+        })
+        coeffs[key] = @lib.NDArray::new(cshape, row)
+        i = i + 2
+      }
+      let r = @lib.idwtn(coeffs, w, mode~)
+      emit(
+        obj([("shape", @json.to_json(r.shape)), ("data", @json.to_json(r.data))]),
+      )
+    }
     other => raise @lib.InvalidArgument("unknown command: \{other}\n\{usage()}")
   }
 }
