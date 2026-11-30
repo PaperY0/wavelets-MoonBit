@@ -32,6 +32,8 @@ JPEG2000 解码器把逆变换封在 codec 内部、并不对外暴露小波 API
 - **2D**：`dwt2`/`idwt2`/`wavedec2`/`waverec2`，轻量行主序 `Matrix` 类型。
 - **平稳小波（SWT / à-trous）**：`swt`/`iswt`/`swt2`/`iswt2`、`swt_max_level`；
   非抽取、平移不变，系数与信号等长，去噪更平滑（见 `examples/swt_denoise`）。
+- **n 维**：`dwtn`/`idwtn`（单层 separable 逐轴变换），轻量 `NDArray` 类型，
+  系数键为逐轴 `'a'/'d'` 字符串（2D `aa/ad/da/dd`、3D `aaa…ddd`）。
 - **CWT（卷积法）**：`cwt`、`central_frequency`、`scale2frequency`/`frequency2scale`、
   `integrate_wavelet`、`wavefun`（正交 + 双正交两侧）。
 - **阈值化**：`threshold`（soft/hard/greater/less/garrote），复刻上游精确边界语义
@@ -55,6 +57,10 @@ pub fn swt(Array[Double], Wavelet, Int) -> Array[(Array[Double], Array[Double])]
 pub fn iswt(Array[(Array[Double], Array[Double])], Wavelet) -> Array[Double] raise WaveletError
 pub fn swt2(Matrix, Wavelet, Int) -> Array[(Matrix, (Matrix, Matrix, Matrix))] raise WaveletError
 pub fn iswt2(Array[(Matrix, (Matrix, Matrix, Matrix))], Wavelet) -> Matrix raise WaveletError
+
+// n 维（单层 separable）
+pub fn dwtn(NDArray, Wavelet, mode? : Mode) -> Map[String, NDArray] raise WaveletError
+pub fn idwtn(Map[String, NDArray], Wavelet, mode? : Mode) -> NDArray raise WaveletError
 
 // 连续小波
 pub fn cwt(Array[Double], Array[Double], Wavelet, sampling_period? : Double, precision? : Int) -> (Matrix, Array[Double]) raise WaveletError
@@ -92,7 +98,7 @@ moon run cmd/main -- pad antisymmetric 4 4 1 2 3
 ### 安装与可运行示例
 
 ```bash
-moon add PaperY0/wavelets@0.1.1     # 从 mooncakes 安装
+moon add PaperY0/wavelets@0.1.2     # 从 mooncakes 安装
 moon run examples/denoise           # 1D 小波软阈值去噪（打印去噪前后 MSE）
 moon run examples/cwt_timefreq      # CWT 时频分析（打印各尺度频率与幅值）
 moon run examples/swt_denoise       # SWT 平稳小波去噪（平移不变，打印 MSE）
@@ -175,7 +181,7 @@ moon publish
 阈值化、9 延拓模式 · ✅ 43/43 测试（含 1771 黄金差分用例）· ✅ CLI 差分 1527/1527 一致 ·
 ✅ `moon check` 0 error · ✅ 纯计算无 IO，wasm/wasm-gc/js 三后端 ·
 ✅ CI：check/build/test 三后端 + 接口门禁 + 上游差分 · ✅ 三个可运行示例（`examples/`）·
-✅ 已发布 mooncakes：`moon add PaperY0/wavelets@0.1.1`。
+✅ 已发布 mooncakes：`moon add PaperY0/wavelets@0.1.2`。
 
 ---
 
@@ -213,4 +219,4 @@ antireflect restriction) are preserved to match upstream.
 
 Filter coefficients, mode semantics, algorithms and golden vectors are from
 PyWavelets (MIT, (c) Filip Wasilewski and the PyWavelets Developers). Released
-under MIT; LICENSE retains upstream attribution. Install: `moon add PaperY0/wavelets@0.1.1`.
+under MIT; LICENSE retains upstream attribution. Install: `moon add PaperY0/wavelets@0.1.2`.

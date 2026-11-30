@@ -5,6 +5,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-11-30
+
+### Added
+- **n-dimensional single-level DWT**: `dwtn` / `idwtn` with a lightweight
+  row-major `NDArray`; coefficients keyed by per-axis `'a'/'d'` strings
+  (2D `aa/ad/da/dd`, 3D `aaa…ddd`). Numerically identical to PyWavelets
+  (171 new CLI differential checks across 2D/3D, 3 wavelets, 3 modes).
+- CLI ops `dwtn`, `idwtn`.
+
+### Changed
+- Test suite 48 → 51; end-to-end differential 1659 → 1830 checks, all matching.
+
 ## [0.1.1] — 2026-11-30
 
 ### Added
