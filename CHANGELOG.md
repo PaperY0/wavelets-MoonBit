@@ -5,6 +5,19 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-11-30
+
+### Added
+- **Stationary wavelet transform (à-trous)**: `swt` / `iswt` / `swt2` / `iswt2`
+  and `swt_max_level`, numerically identical to PyWavelets (verified by 132 new
+  CLI differential checks). Non-decimated, shift-invariant; coefficients keep
+  the input length.
+- New runnable example `examples/swt_denoise` (SWT soft-threshold denoising).
+- CLI ops `swt`, `swt_iswt`, `swt2`, `swt2_iswt2`.
+
+### Changed
+- Test suite 43 → 48; end-to-end differential 1527 → 1659 checks, all matching.
+
 ## [0.1.0] — 2026-11-26
 
 First public release.

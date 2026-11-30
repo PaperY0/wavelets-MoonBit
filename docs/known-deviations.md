@@ -13,10 +13,14 @@ tests in `golden_data_test.mbt`).
    Rationale: the CWT/`wavefun`/`central_frequency` machinery is real-valued;
    complex support needs a separate coefficient type and is roadmap.
 
-2. **Stationary wavelet transform (SWT/`swt`), wavelet packets (`WaveletPacket`),
-   the FFT-based CWT method (`method="fft"`), and custom filter banks
-   (`Wavelet` from user filters).** Not in v0.1. The CWT here is the convolution
-   method only.
+2. **Wavelet packets (`WaveletPacket`), the FFT-based CWT method
+   (`method="fft"`), and custom filter banks (`Wavelet` from user filters).**
+   Not in v0.1. The CWT here is the convolution method only.
+   **SWT is supported since 0.1.1** (`swt`/`iswt`/`swt2`/`iswt2`, à-trous,
+   numerically identical to upstream); the optional `norm` / `trim_approx` /
+   `start_level` knobs are not exposed, and like upstream the transformed axis
+   length must be a multiple of `2^level` (this port raises `InvalidArgument`
+   instead of silently producing boundary-corrupted coefficients).
 
 ## Behavioral differences (ported surface, intentional)
 
