@@ -47,6 +47,7 @@ jobs:
           moon run --target ${{ matrix.target }} examples/denoise | grep -q "improved    = true"
           moon run --target ${{ matrix.target }} examples/cwt_timefreq | grep -q "scale 1"
           moon run --target ${{ matrix.target }} examples/swt_denoise | grep -q "improved"
+          moon run --target ${{ matrix.target }} examples/cwt_complex | grep -q "scale 2"
 
   # moon info / fmt 必须是无操作，否则说明 .mbti 或格式忘了更新。
   interface:

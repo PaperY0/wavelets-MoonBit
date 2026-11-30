@@ -7,11 +7,14 @@ tests in `golden_data_test.mbt`).
 
 ## Scope reductions (not implemented in v0.1)
 
-1. **Complex continuous wavelets.** The `cgau`, `shan`, `fbsp`, `cmor` families
-   are complex-valued. v0.1 ports only the 10 real continuous wavelets (`mexh`,
-   `morl`, `gaus1`–`gaus8`). `Wavelet::new("cgau1")` raises `UnknownWavelet`.
-   Rationale: the CWT/`wavefun`/`central_frequency` machinery is real-valued;
-   complex support needs a separate coefficient type and is roadmap.
+1. **Complex continuous wavelets via a separate type.** Since 0.1.3 the `cgau`,
+   `shan`, `fbsp`, `cmor` families are supported through `CWavelet` /
+   `cwt_complex` / `CMatrix` (complex coefficients), numerically identical to
+   upstream. The real-valued `Wavelet` registry remains real-only, so
+   `Wavelet::new("cgau1")` still raises `UnknownWavelet`; use
+   `CWavelet::new("cgau1")` instead. Rationale: keeping the real `Wavelet` /
+   `Matrix` API unchanged avoids a breaking refactor; complex coefficients need
+   their own matrix type.
 
 2. **Wavelet packets (`WaveletPacket`), the FFT-based CWT method
    (`method="fft"`), and custom filter banks (`Wavelet` from user filters).**

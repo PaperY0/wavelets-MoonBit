@@ -5,6 +5,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-11-30
+
+### Added
+- **Complex continuous wavelets**: `CWavelet` (`cgau1`–`cgau8`, `cmorB-C`,
+  `shanB-C`, `fbspM-B-C`), complex `wavefun` / `integrate_wavelet_complex` /
+  `central_frequency_complex`, and `cwt_complex` (conv + fft) returning a
+  `CMatrix`. Numerically identical to PyWavelets (incl. the upstream
+  conjugation of the integrated wavelet for complex CWT).
+- **FFT-based CWT for real wavelets**: `cwt(..., algo="fft")` via zero-padded
+  radix-2 complex FFT linear convolution.
+- New runnable example `examples/cwt_complex` (complex Morlet time-frequency).
+- CLI ops `cwt_fft`, `cwt_complex`.
+
+### Changed
+- Test suite 51 → 54; end-to-end differential 1830 → 1870 checks, all matching.
+
 ## [0.1.2] — 2026-11-30
 
 ### Added
