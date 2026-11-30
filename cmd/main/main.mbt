@@ -110,6 +110,26 @@ fn split_csv(s : String) -> Array[String] {
 }
 
 ///|
+/// 每个参数为一行（逗号分隔）的矩阵行解析。
+fn rows_from(
+  args : Array[String],
+  from : Int32,
+) -> Array[Array[Double]] raise @lib.WaveletError {
+  if from >= args.length() {
+    raise @lib.InvalidArgument("at least one matrix row is required")
+  }
+  let out : Array[Array[Double]] = []
+  for i = from; i < args.length(); i = i + 1 {
+    let row : Array[Double] = []
+    for tok in args[i].split(",") {
+      row.push(parse_num(tok.to_string()))
+    }
+    out.push(row)
+  }
+  out
+}
+
+///|
 fn emit(j : Json) -> Unit {
   println(j.stringify())
 }
@@ -215,6 +235,46 @@ fn run(args : Array[String]) -> Unit raise @lib.WaveletError {
       let right = parse_int(need(args, 4, "right pad width"))
       let r = @lib.pad(values_from(args, 5), left, right, mode)
       emit(obj([("r", @json.to_json(r))]))
+    }
+    "swt" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let level = parse_int(need(args, 3, "level"))
+      let coeffs = @lib.swt(values_from(args, 4), w, level)
+      let pairs = Array::makei(coeffs.length(), i => {
+        let (a, d) = coeffs[i]
+        Json::array([@json.to_json(a), @json.to_json(d)])
+      })
+      emit(obj([("coeffs", Json::array(pairs))]))
+    }
+    "swt_iswt" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let level = parse_int(need(args, 3, "level"))
+      let x = values_from(args, 4)
+      let r = @lib.iswt(@lib.swt(x, w, level), w)
+      emit(obj([("r", @json.to_json(r))]))
+    }
+    "swt2" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let level = parse_int(need(args, 3, "level"))
+      let m = @lib.Matrix::from_rows(rows_from(args, 4))
+      let coeffs = @lib.swt2(m, w, level)
+      let items = Array::makei(coeffs.length(), i => {
+        let (a, (dv, dh, dd)) = coeffs[i]
+        obj([
+          ("a", @json.to_json(a.to_rows())),
+          ("dv", @json.to_json(dv.to_rows())),
+          ("dh", @json.to_json(dh.to_rows())),
+          ("dd", @json.to_json(dd.to_rows())),
+        ])
+      })
+      emit(obj([("coeffs", Json::array(items))]))
+    }
+    "swt2_iswt2" => {
+      let w = @lib.Wavelet::new(need(args, 2, "wavelet name"))
+      let level = parse_int(need(args, 3, "level"))
+      let m = @lib.Matrix::from_rows(rows_from(args, 4))
+      let r = @lib.iswt2(@lib.swt2(m, w, level), w)
+      emit(obj([("r", @json.to_json(r.to_rows()))]))
     }
     other => raise @lib.InvalidArgument("unknown command: \{other}\n\{usage()}")
   }

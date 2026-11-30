@@ -30,6 +30,10 @@ pub fn idwt2(Coeffs2, Wavelet, mode? : Mode) -> Matrix raise WaveletError
 
 pub fn integrate_wavelet(Wavelet, precision? : Int32) -> (Array[Double], Array[Double]) raise WaveletError
 
+pub fn iswt(Array[(Array[Double], Array[Double])], Wavelet) -> Array[Double] raise WaveletError
+
+pub fn iswt2(Array[(Matrix, (Matrix, Matrix, Matrix))], Wavelet) -> Matrix raise WaveletError
+
 pub fn orthogonal_filter_bank(Array[Double]) -> (Array[Double], Array[Double], Array[Double], Array[Double]) raise WaveletError
 
 pub fn pad(Array[Double], Int32, Int32, Mode) -> Array[Double] raise WaveletError
@@ -37,6 +41,12 @@ pub fn pad(Array[Double], Int32, Int32, Mode) -> Array[Double] raise WaveletErro
 pub fn qmf(Array[Double]) -> Array[Double]
 
 pub fn scale2frequency(Wavelet, Double, precision? : Int32) -> Double raise WaveletError
+
+pub fn swt(Array[Double], Wavelet, Int32) -> Array[(Array[Double], Array[Double])] raise WaveletError
+
+pub fn swt2(Matrix, Wavelet, Int32) -> Array[(Matrix, (Matrix, Matrix, Matrix))] raise WaveletError
+
+pub fn swt_max_level(Int32) -> Int32
 
 pub fn threshold(Array[Double], Double, mode? : ThresholdMode, substitute? : Double) -> Array[Double] raise WaveletError
 
@@ -117,6 +127,7 @@ pub fn Matrix::get(Self, Int32, Int32) -> Double
 pub fn Matrix::new(Int32, Int32, Array[Double]) -> Self raise WaveletError
 pub fn Matrix::not_equal(Self, Self) -> Bool
 pub fn Matrix::row(Self, Int32) -> Array[Double]
+pub fn Matrix::set(Self, Int32, Int32, Double) -> Unit
 pub fn Matrix::shape(Self) -> (Int32, Int32)
 pub fn Matrix::to_repr(Self) -> @debug.Repr
 pub fn Matrix::to_rows(Self) -> Array[Array[Double]]

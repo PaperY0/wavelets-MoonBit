@@ -172,6 +172,35 @@ def main():
             got = cli("pad", mode, str(left), str(right), *[repr(float(v)) for v in x])
             check(f"pad {mode}/({left},{right})", nums(got["r"]), ref)
 
+    # ---- swt / iswt (stationary, à-trous) ----
+    x = sig(32)
+    for w in ["haar", "db2", "db4", "sym4", "coif1", "coif3"]:
+        for level in [1, 2, 3]:
+            ref = pywt.swt(x, w, level=level)
+            got = cli("swt", w, str(level), *[repr(float(v)) for v in x])
+            for i, (ra, rd) in enumerate(ref):
+                check(f"swt {w}/L{level} a{i}", nums(got["coeffs"][i][0]), ra)
+                check(f"swt {w}/L{level} d{i}", nums(got["coeffs"][i][1]), rd)
+            rr = pywt.iswt(ref, w)
+            gr = cli("swt_iswt", w, str(level), *[repr(float(v)) for v in x])
+            check(f"iswt {w}/L{level}", nums(gr["r"]), rr)
+
+    # ---- swt2 / iswt2 ----
+    m = np.arange(64, dtype=float).reshape(8, 8)
+    rows = [",".join(repr(float(v)) for v in row) for row in m]
+    for w in ["haar", "db2", "sym4"]:
+        for level in [1, 2]:
+            ref = pywt.swt2(m, w, level=level)
+            got = cli("swt2", w, str(level), *rows)
+            for i, (ra, rds) in enumerate(ref):
+                g = got["coeffs"][i]
+                check(f"swt2 {w}/L{level} a{i}", np.array(g["a"], dtype=float), ra)
+                for key, rd in zip(["dv", "dh", "dd"], rds):
+                    check(f"swt2 {w}/L{level} {key}{i}", np.array(g[key], dtype=float), rd)
+            rr = pywt.iswt2(ref, w)
+            gr = cli("swt2_iswt2", w, str(level), *rows)
+            check(f"iswt2 {w}/L{level}", np.array(gr["r"], dtype=float), rr)
+
     # ---- report ----
     lines = [
         "# Differential report — CLI vs PyWavelets 1.8.0",

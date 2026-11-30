@@ -70,6 +70,12 @@ pub fn Matrix::get(self : Matrix, r : Int32, c : Int32) -> Double {
 }
 
 ///|
+/// 写入第 r 行第 c 列。
+pub fn Matrix::set(self : Matrix, r : Int32, c : Int32, v : Double) -> Unit {
+  self.data[r * self.cols + c] = v
+}
+
+///|
 /// 提取第 r 行。
 pub fn Matrix::row(self : Matrix, r : Int32) -> Array[Double] {
   Array::makei(self.cols, c => self.data[r * self.cols + c])
