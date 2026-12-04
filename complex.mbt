@@ -180,7 +180,7 @@ fn parse_order(s : String) -> Int32 raise WaveletError {
 ///|
 pub fn CWavelet::new(name : String) -> CWavelet raise WaveletError {
   if name.has_prefix("cgau") {
-    let n = parse_order(name[4:].to_string())
+    let n = parse_order(name[4:].to_owned())
     if n < 1 || n > 8 {
       raise WaveletError::UnknownWavelet(name)
     }
@@ -195,11 +195,11 @@ pub fn CWavelet::new(name : String) -> CWavelet raise WaveletError {
     }
   }
   let (family, rest) = if name.has_prefix("cmor") {
-    ("cmor", name[4:].to_string())
+    ("cmor", name[4:].to_owned())
   } else if name.has_prefix("shan") {
-    ("shan", name[4:].to_string())
+    ("shan", name[4:].to_owned())
   } else if name.has_prefix("fbsp") {
-    ("fbsp", name[4:].to_string())
+    ("fbsp", name[4:].to_owned())
   } else {
     raise WaveletError::UnknownWavelet(name)
   }

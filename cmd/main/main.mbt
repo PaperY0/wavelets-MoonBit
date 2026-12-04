@@ -122,7 +122,7 @@ fn rows_from(
   for i = from; i < args.length(); i = i + 1 {
     let row : Array[Double] = []
     for tok in args[i].split(",") {
-      row.push(parse_num(tok.to_string()))
+      row.push(parse_num(tok.to_owned()))
     }
     out.push(row)
   }
