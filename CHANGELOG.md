@@ -5,6 +5,23 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] — 2026-12-04
+
+### Fixed
+- **Shared-mutable filter arrays (acceptance blocker).** `Wavelet::new`
+  previously handed out direct references to the process-global registry
+  arrays, and `filter_bank()` returned those same references. Any in-place
+  mutation of a public filter array therefore corrupted the registry and every
+  subsequently created wavelet, making the default transform reconstruct
+  ordinary signals incorrectly. Both `Wavelet::new` and `filter_bank()` now
+  return defensive copies; mutating a public array can no longer affect the
+  registry or later instances.
+- Added regression tests: mutating `filter_bank()` output / a wavelet's own
+  public field leaves later wavelets and default round-trips intact.
+
+### Changed
+- Test suite 54 → 57 (three backends).
+
 ## [0.1.3] — 2026-11-30
 
 ### Added

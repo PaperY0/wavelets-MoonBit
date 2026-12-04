@@ -1,6 +1,6 @@
 name = "PaperY0/wavelets"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.mbt.md"
 

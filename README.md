@@ -105,7 +105,7 @@ moon run cmd/main -- pad antisymmetric 4 4 1 2 3
 ### 安装与可运行示例
 
 ```bash
-moon add PaperY0/wavelets@0.1.3     # 从 mooncakes 安装
+moon add PaperY0/wavelets@0.1.4     # 从 mooncakes 安装
 moon run examples/denoise           # 1D 小波软阈值去噪（打印去噪前后 MSE）
 moon run examples/cwt_timefreq      # CWT 时频分析（打印各尺度频率与幅值）
 moon run examples/swt_denoise       # SWT 平稳小波去噪（平移不变，打印 MSE）
@@ -189,7 +189,7 @@ moon publish
 阈值化、9 延拓模式 · ✅ 43/43 测试（含 1771 黄金差分用例）· ✅ CLI 差分 1527/1527 一致 ·
 ✅ `moon check` 0 error · ✅ 纯计算无 IO，wasm/wasm-gc/js 三后端 ·
 ✅ CI：check/build/test 三后端 + 接口门禁 + 上游差分 · ✅ 四个可运行示例（`examples/`）·
-✅ 已发布 mooncakes：`moon add PaperY0/wavelets@0.1.3`。
+✅ 已发布 mooncakes：`moon add PaperY0/wavelets@0.1.4`。
 
 ---
 
@@ -227,4 +227,4 @@ antireflect restriction) are preserved to match upstream.
 
 Filter coefficients, mode semantics, algorithms and golden vectors are from
 PyWavelets (MIT, (c) Filip Wasilewski and the PyWavelets Developers). Released
-under MIT; LICENSE retains upstream attribution. Install: `moon add PaperY0/wavelets@0.1.3`.
+under MIT; LICENSE retains upstream attribution. Install: `moon add PaperY0/wavelets@0.1.4`.
