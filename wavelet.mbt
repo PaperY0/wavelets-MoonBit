@@ -66,6 +66,13 @@ pub extend Wavelet with Eq::{equal, not_equal}
 pub extend Wavelet with @debug.Debug::{to_repr}
 
 ///|
+/// 防御性拷贝：内置注册表数组为进程级共享，构造与 filter_bank 均返回副本，
+/// 避免调用方原地修改公开滤波器数组污染注册表 / 其它小波实例。
+fn copy_arr(a : Array[Double]) -> Array[Double] {
+  Array::makei(a.length(), i => a[i])
+}
+
+///|
 /// 按名称构造小波（如 "db4"、"bior3.5"、"mexh"）。名称区分大小写，
 /// 与 pywt 一致；"db1" 与 "haar" 均为合法名称。
 pub fn Wavelet::new(name : String) -> Wavelet raise WaveletError {
@@ -76,10 +83,10 @@ pub fn Wavelet::new(name : String) -> Wavelet raise WaveletError {
         family_name: spec.family_name,
         short_name: spec.short_name,
         kind: Discrete,
-        dec_lo: spec.dec_lo,
-        dec_hi: spec.dec_hi,
-        rec_lo: spec.rec_lo,
-        rec_hi: spec.rec_hi,
+        dec_lo: copy_arr(spec.dec_lo),
+        dec_hi: copy_arr(spec.dec_hi),
+        rec_lo: copy_arr(spec.rec_lo),
+        rec_hi: copy_arr(spec.rec_hi),
         orthogonal: spec.orthogonal,
         biorthogonal: spec.biorthogonal,
         symmetry: spec.symmetry,
@@ -131,7 +138,12 @@ pub fn Wavelet::rec_len(self : Wavelet) -> Int32 {
 pub fn Wavelet::filter_bank(
   self : Wavelet,
 ) -> (Array[Double], Array[Double], Array[Double], Array[Double]) {
-  (self.dec_lo, self.dec_hi, self.rec_lo, self.rec_hi)
+  (
+    copy_arr(self.dec_lo),
+    copy_arr(self.dec_hi),
+    copy_arr(self.rec_lo),
+    copy_arr(self.rec_hi),
+  )
 }
 
 ///|
